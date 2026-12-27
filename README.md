@@ -1,32 +1,57 @@
-# Food Log (Yemek Günlüğü)
+<p align="center"><img src="docs/icon.svg" width="112" alt="Yemek Günlüğü simgesi"></p>
+<h1 align="center">Yemek Günlüğü</h1>
+<p align="center">Android için küçük, reklamsız bir kalori takip uygulaması.</p>
+<p align="center"><a href="https://github.com/Kriokss/food-log/releases/latest"><b>APK'yı indir</b></a></p>
 
-A small, ad-free calorie tracker for Android 13 and newer (arm64), in English and Turkish.
+<p align="center">
+  <img src="docs/day.png" width="24%" alt="Gün: kalan kalori, besin değerleri ve öğünler">
+  <img src="docs/estimate.png" width="24%" alt="Yiyecekleri tek tek listeleyen yapay zekâ tahmini">
+  <img src="docs/add.png" width="24%" alt="Yiyecek ekleme">
+  <img src="docs/progress.png" width="24%" alt="7 günlük ilerleme">
+</p>
+<p align="center"><sub>Ekran görüntülerinde örnek veriler var.</sub></p>
 
-- Type a food in, or take or pick a photo: Gemini lists every food in it with calories and macros.
-- Daily goal and deficit worked out from your height, weight, age and activity.
-- Steps are counted in the background and added to the calories you burn.
-- 7 and 30 day progress, weight line and CSV export.
+## Neler yapıyor
 
-The log stays in a database on the phone. Photos are sent to the Gemini API only when you ask for an estimate.
+- Yiyeceği elle yaz ya da fotoğrafını çek veya galeriden seç: Gemini fotoğraftaki her yiyeceği kalorisi ve besin değerleriyle listeler.
+- Günlük hedefini ve kalori açığını boyuna, kilona, yaşına ve hareketine göre hesaplar.
+- Adımlarını arka planda sayar ve yaktığın kaloriye ekler.
+- 7 ve 30 günlük ilerlemeyi ve kilo grafiğini gösterir, kayıtları CSV olarak dışa aktarır.
+- Türkçe ve İngilizce kullanılabilir.
 
-## How it is built
+Günlük, telefondaki bir veritabanında kalır. Fotoğraflar ve yiyecek adları yalnızca tahmin istediğinde Gemini API'ye gider. Sayılar tahmindir, tıbbi tavsiye değildir.
 
-- `core/`: Rust. Calculations, SQLite storage, Gemini requests and parsing.
-- `app/`: Kotlin and Jetpack Compose. The screens, camera, network and step counter.
+## Kurulum
 
-## Build
+1. [Sürümler](https://github.com/Kriokss/food-log/releases/latest) sayfasından `foodlog.apk` dosyasını indir ve telefonda aç.
+2. Android sorarsa bu kaynaktan yüklemeye izin ver.
+3. Fotoğraf tahmini için Ayarlar'a kendi Gemini API anahtarını gir. Uygulamanın içinde anahtar yoktur.
 
-You need JDK 17, Gradle 9.9.4, Android SDK 37.1, NDK 30.0.16248370, and Rust with the Android target:
+## Kullanılanlar
+
+| Bölüm | Kullanılan |
+| --- | --- |
+| Hesaplamalar, kayıt, yapay zekâ istekleri (`core/`) | [Rust](https://www.rust-lang.org) 2024 |
+| Ekranlar, kamera, ağ, adımlar (`app/`) | [Kotlin](https://kotlinlang.org) 2.5, [Jetpack Compose](https://developer.android.com/compose) ve Material 3 |
+| Veritabanı | SQLite ([rusqlite](https://github.com/rusqlite/rusqlite) ile) |
+| Rust ve Kotlin bağlantısı | [jni](https://github.com/jni-rs/jni-rs), JSON için [serde](https://serde.rs) |
+| Yiyecek tanıma | [Google Gemini API](https://ai.google.dev) |
+| Adım sayma | Google Play Hizmetleri (Fitness), [Health Connect](https://developer.android.com/health-connect) ve telefonun adım sensörü |
+| Derleme araçları | Gradle 9.9.4, Android Gradle Plugin 9.5.3, Android SDK 37.1, NDK 30, JDK 17 |
+
+## Kendin derle
+
+Yukarıdaki derleme araçlarını ve Rust'ı kur. `ANDROID_HOME` değişkenini SDK klasörüne ayarla, sonra:
 
 ```
 rustup target add aarch64-linux-android
 gradle :app:assembleRelease
 ```
 
-Set `ANDROID_HOME` to the SDK folder first. The APK lands in `app/build/outputs/apk/release/`. It is signed with the debug key, so use your own key before publishing it.
+APK `app/build/outputs/apk/release/` klasöründe oluşur. Kendi debug anahtarınla imzalanır, yayımlamadan önce kendi sürüm anahtarını kullan.
 
-Tests for the core: `cd core && cargo test --lib`
+Çekirdeğin testleri: `cd core && cargo test --lib`
 
-## Gemini key
+## Yapan
 
-No key is included. Enter your own under Settings in the app.
+**[Kriokss](https://github.com/Kriokss)**

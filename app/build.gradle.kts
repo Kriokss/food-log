@@ -54,6 +54,8 @@ abstract class CargoBuild @Inject constructor(private val exec: ExecOperations) 
             environment("CC_aarch64_linux_android", clang)
             environment("AR_aarch64_linux_android", "$bin/llvm-ar" + if (windows) ".exe" else "")
             environment("CARGO_TARGET_DIR", targetDir.get().asFile.path)
+            // Keeps the builder's home folder (and user name) out of the finished library.
+            environment("CARGO_ENCODED_RUSTFLAGS", "--remap-path-prefix=${System.getProperty("user.home")}=/build")
             environment("PATH", cargo.parent + File.pathSeparator + System.getenv("PATH"))
             commandLine(cargo.path, "build", "--release", "--lib", "--target", "aarch64-linux-android")
         }
