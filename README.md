@@ -1,5 +1,5 @@
-<p align="center"><img src="docs/icon.svg" width="112" alt="Yemek Günlüğü simgesi"></p>
-<h1 align="center">Yemek Günlüğü</h1>
+<p align="center"><img src="docs/icon.svg" width="112" alt="Food Log simgesi"></p>
+<h1 align="center">Food Log</h1>
 <p align="center">Android için küçük, reklamsız bir kalori takip uygulaması.</p>
 <p align="center"><a href="https://github.com/Kriokss/food-log/releases/latest"><b>APK'yı indir</b></a></p>
 
@@ -51,7 +51,3 @@ gradle :app:assembleRelease
 APK `app/build/outputs/apk/release/` klasöründe oluşur. Kendi debug anahtarınla imzalanır, yayımlamadan önce kendi sürüm anahtarını kullan.
 
 Çekirdeğin testleri: `cd core && cargo test --lib`
-
-## Yapan
-
-**[Kriokss](https://github.com/Kriokss)**
