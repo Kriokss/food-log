@@ -244,6 +244,7 @@ fun SettingsScreen(goals: Goals, hasKey: Boolean, onPlan: () -> Unit, onExport: 
     var target by remember { mutableStateOf(goals.target.field()) }
     var key by remember { mutableStateOf("") }
     Page(stringResource(R.string.settings)) {
+        UpdateCard()
         Card { LanguageBar() }
         Card {
             Text(stringResource(R.string.goals))
