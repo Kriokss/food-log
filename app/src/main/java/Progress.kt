@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
@@ -38,11 +39,11 @@ import java.time.temporal.ChronoUnit
 private fun shortDate(d: LocalDate): String = d.format(DateTimeFormatter.ofPattern("d MMM", LocalConfiguration.current.locales[0]))
 
 @Composable
-fun ProgressScreen(days: Int, onDays: (Int) -> Unit, load: @Composable (List<LocalDate>) -> Progress, onDay: (LocalDate) -> Unit, onWeight: () -> Unit) {
+fun ProgressScreen(days: Int, onDays: (Int) -> Unit, bar: Dp, load: @Composable (List<LocalDate>) -> Progress, onDay: (LocalDate) -> Unit, onWeight: () -> Unit) {
     val today = LocalDate.now()
     val dates = List(days) { today.minusDays(days - 1L - it) }
     val p = load(dates)
-    Page(stringResource(R.string.progress)) {
+    Page(stringResource(R.string.progress), bar) {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             listOf(7, 30).forEachIndexed { i, n ->
                 SegmentedButton(days == n, { onDays(n) }, SegmentedButtonDefaults.itemShape(i, 2)) { Text(stringResource(R.string.last_days, n)) }
@@ -157,6 +158,7 @@ fun WeightDialog(current: Double?, onDismiss: () -> Unit, onSave: (Double) -> Un
         onDismiss,
         confirmButton = { TextButton({ parse(text)?.let(onSave) }, enabled = parse(text) != null) { Text(stringResource(R.string.save)) } },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
+        containerColor = glass,
         title = { Text(stringResource(R.string.weight_today), fontSize = 18.sp) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

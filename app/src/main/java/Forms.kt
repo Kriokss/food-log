@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -46,10 +47,18 @@ fun parse(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull(
 fun Double?.field() = this?.let { if (it == it.toLong().toDouble()) it.toLong().toString() else it.toString() } ?: ""
 
 @Composable
-fun Page(title: String, content: @Composable ColumnScope.() -> Unit) =
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(12.dp), Arrangement.spacedBy(12.dp)) {
-        Text(title, fontSize = 20.sp, modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp))
-        content()
+fun Page(title: String, bar: Dp = 0.dp, bottom: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) =
+    Frosted(
+        top = { Text(title, Modifier.statusBarsPadding().padding(horizontal = 16.dp).padding(top = 16.dp), fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        bottom = bottom,
+    ) { room ->
+        // The bars bring their own room for the gesture area.
+        val edge = if (bottom == null && bar == 0.dp) Modifier.navigationBarsPadding() else Modifier
+        Column(
+            Modifier.fillMaxSize().imePadding().verticalScroll(rememberScrollState()).then(edge).padding(horizontal = 12.dp)
+                .padding(top = room.calculateTopPadding() - 8.dp, bottom = maxOf(bar, room.calculateBottomPadding(), 12.dp)),
+            Arrangement.spacedBy(12.dp), content = content,
+        )
     }
 
 @Composable
@@ -68,7 +77,7 @@ private fun MealPicker(meal: Int, onMeal: (Int) -> Unit) =
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddSheet(meal: Int, onMeal: (Int) -> Unit, onDismiss: () -> Unit, onType: () -> Unit, onCamera: () -> Unit, onGallery: () -> Unit, onKnown: (Food) -> Unit) =
-    ModalBottomSheet(onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    ModalBottomSheet(onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true), containerColor = glass, scrimColor = scrim) {
         Column(Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp), Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.add_food), fontSize = 20.sp)
             MealPicker(meal, onMeal)
@@ -103,6 +112,7 @@ fun ExerciseDialog(current: Exercise, health: HealthState, countable: Boolean, o
         onDismiss,
         confirmButton = { TextButton({ onSave(parse(text) ?: 0.0) }, enabled = text.isBlank() || parse(text) != null) { Text(stringResource(R.string.save)) } },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
+        containerColor = glass,
         title = { Text(stringResource(R.string.exercise_title), fontSize = 18.sp) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -203,21 +213,8 @@ private fun Photo(photo: Bitmap) {
 fun ReviewScreen(result: AiResult, photo: Bitmap?, meal: Int, onMeal: (Int) -> Unit, onEdit: (Int) -> Unit, onAdd: () -> Unit, onCancel: () -> Unit) {
     val foods = result.items
     val total = Food(stringResource(R.string.total), null, foods.sumOf { it.kcal }, foods.sumOf { it.protein }, foods.sumOf { it.carbs }, foods.sumOf { it.fat })
-    Column(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f)) {
-            Page(stringResource(R.string.ai_estimate)) {
-                photo?.let { Photo(it) }
-                MealPicker(meal, onMeal)
-                Card {
-                    Text(stringResource(R.string.tap_to_fix), color = Palette.muted, fontSize = 13.sp)
-                    if (result.skipped.isNotEmpty()) Text(stringResource(R.string.skipped, result.skipped.joinToString()), color = Palette.over)
-                    result.notes.forEach { Text(it, color = Palette.muted, fontSize = 13.sp) }
-                    if (result.cutOff) Text(stringResource(R.string.cut_off), color = Palette.over)
-                    Column { foods.forEachIndexed { i, f -> FoodRow(f) { onEdit(i) } } }
-                }
-            }
-        }
-        Column(Modifier.padding(16.dp), Arrangement.spacedBy(4.dp)) {
+    Page(stringResource(R.string.ai_estimate), bottom = {
+        Column(Modifier.navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = FADE_OUT, bottom = 12.dp), Arrangement.spacedBy(4.dp)) {
             Text(total.name + ": " + total.summary())
             if (total.protein > 0) Text(
                 stringResource(R.string.fat_to_protein) + ": " + stringResource(R.string.g, "%.2f".format(total.fat / total.protein)),
@@ -227,6 +224,16 @@ fun ReviewScreen(result: AiResult, photo: Bitmap?, meal: Int, onMeal: (Int) -> U
                 Button(onAdd, Modifier.weight(1f).height(52.dp)) { Text(stringResource(R.string.add_to_log), fontSize = 16.sp) }
                 TextButton(onCancel, Modifier.height(52.dp)) { Text(stringResource(R.string.discard)) }
             }
+        }
+    }) {
+        photo?.let { Photo(it) }
+        MealPicker(meal, onMeal)
+        Card {
+            Text(stringResource(R.string.tap_to_fix), color = Palette.muted, fontSize = 13.sp)
+            if (result.skipped.isNotEmpty()) Text(stringResource(R.string.skipped, result.skipped.joinToString()), color = Palette.over)
+            result.notes.forEach { Text(it, color = Palette.muted, fontSize = 13.sp) }
+            if (result.cutOff) Text(stringResource(R.string.cut_off), color = Palette.over)
+            Column { foods.forEachIndexed { i, f -> FoodRow(f) { onEdit(i) } } }
         }
     }
 }
@@ -289,7 +296,7 @@ fun AskingScreen(photo: Bitmap?, onCancel: () -> Unit) {
     val move by rememberInfiniteTransition(label = "scan").animateFloat(0f, 1f, infiniteRepeatable(tween(1_300), RepeatMode.Reverse), label = "scan")
     Column(
         // Takes all touches, so nothing underneath can be pressed.
-        Modifier.fillMaxSize().background(Palette.background).clickable(remember { MutableInteractionSource() }, null) {}.padding(24.dp),
+        Modifier.fillMaxSize().background(Palette.background.copy(alpha = 0.6f)).clickable(remember { MutableInteractionSource() }, null) {}.safeDrawingPadding().padding(24.dp),
         Arrangement.spacedBy(20.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
     ) {
         val shape = RoundedCornerShape(24.dp)

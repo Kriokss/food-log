@@ -74,7 +74,7 @@ fun Onboarding(
 
     BackHandler(page > start) { go(page - 1) }
 
-    Column(Modifier.fillMaxSize().padding(bottom = 12.dp)) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(bottom = 12.dp)) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Dots(page, Modifier.weight(1f))
             TextButton(onSkip) { Text(stringResource(if (start == WELCOME) R.string.skip else R.string.cancel)) }

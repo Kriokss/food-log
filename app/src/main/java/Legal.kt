@@ -50,7 +50,7 @@ fun AgreementGate(app: @Composable () -> Unit) {
 @Composable
 private fun Agreement(onAccept: () -> Unit) {
     var checked by rememberSaveable { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().padding(20.dp), Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(20.dp), Arrangement.spacedBy(12.dp)) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), Arrangement.spacedBy(16.dp)) {
             LanguageBar(showTitle = false)
             Text(stringResource(R.string.legal_title), fontSize = 24.sp, fontWeight = FontWeight.Medium)

@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
@@ -67,12 +68,12 @@ fun counting(value: Double, fromZero: Boolean = true) = animated(value, fromZero
 
 @Composable
 fun HomeScreen(
-    day: Day, yesterday: Day, date: LocalDate, scroll: ScrollState, fresh: Boolean, totals: @Composable (List<LocalDate>) -> List<Double>,
+    day: Day, yesterday: Day, date: LocalDate, scroll: ScrollState, bar: Dp, fresh: Boolean, totals: @Composable (List<LocalDate>) -> List<Double>,
     onDate: (LocalDate) -> Unit, onPickDate: () -> Unit, onAdd: (Int?) -> Unit, onOpen: (Entry) -> Unit, onSettings: () -> Unit,
     onExercise: () -> Unit, onCamera: () -> Unit, onType: () -> Unit, onRepeat: (Int, List<Food>) -> Unit,
 ) {
     val current by rememberUpdatedState(date)
-    Column(
+    Frosted(top = { Header(date, onPickDate, onSettings) }) { room -> Column(
         Modifier.fillMaxSize().verticalScroll(scroll)
             // Swiping sideways goes to the next or previous day.
             .pointerInput(Unit) {
@@ -82,10 +83,9 @@ fun HomeScreen(
                     onDragEnd = { if (abs(moved) > 72.dp.toPx()) onDate(current.plusDays(if (moved < 0) 1 else -1)) },
                 ) { _, by -> moved += by }
             }
-            .padding(horizontal = 12.dp).padding(bottom = 24.dp),
+            .padding(horizontal = 12.dp).padding(top = room.calculateTopPadding() - 12.dp, bottom = bar),
         Arrangement.spacedBy(12.dp),
     ) {
-        Header(date, onPickDate, onSettings)
         Card {
             WeekStrip(date, day.goals.target, totals, onDate)
             CalorieArc(day.meals.map { it.kcal }, day.goals.target?.let { it + day.exercise.total }, day.remaining, fromZero = fresh)
@@ -138,13 +138,13 @@ fun HomeScreen(
                 meals.forEachIndexed { i, meal -> MealCard(i, meal, before[i], { onAdd(i) }, onOpen) { onRepeat(i, before[i].entries.map { it.food }) } }
             }
         }
-    }
+    } }
 }
 
 @Composable
 private fun Header(date: LocalDate, onPickDate: () -> Unit, onSettings: () -> Unit) {
     val format = DateTimeFormatter.ofPattern("d MMMM yyyy", LocalConfiguration.current.locales[0])
-    Box(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+    Box(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp).padding(top = 8.dp)) {
         Column(
             Modifier.align(Alignment.Center).clip(RoundedCornerShape(12.dp)).clickable(onClick = onPickDate).padding(horizontal = 12.dp, vertical = 4.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -294,7 +294,7 @@ fun Food.summary() = (grams?.let { stringResource(R.string.grams, it.short()) } 
 /** Bottom bar: the two main screens with the add button between them. */
 @Composable
 fun BottomBar(onProgress: Boolean, onHome: () -> Unit, onAdd: () -> Unit, onOpenProgress: () -> Unit) =
-    Row(Modifier.fillMaxWidth().background(Palette.background).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(top = FADE_OUT, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         Tab(R.drawable.ic_today, R.string.day, !onProgress, onHome)
         val add = stringResource(R.string.add_food)
         FloatingActionButton(onAdd, Modifier.semantics { contentDescription = add }, CircleShape, Palette.accent, Palette.onAccent) { Text("+", fontSize = 32.sp) }

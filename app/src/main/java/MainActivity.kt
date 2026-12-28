@@ -57,7 +57,7 @@ class MainActivity : ComponentActivity() {
         val clear = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         enableEdgeToEdge(clear, clear)
         Core.open(this)
-        setContent { AppTheme { Surface(Modifier.fillMaxSize()) { Box(Modifier.safeDrawingPadding()) { AgreementGate { App() } } } } }
+        setContent { AppTheme { Surface(Modifier.fillMaxSize()) { AgreementGate { App() } } } }
     }
 }
 
@@ -219,10 +219,19 @@ private fun App() {
     }
     BackHandler(screen != Screen.Home && screen != Screen.Onboarding(0)) { back() }
 
-    Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize()) {
+    val main = screen == Screen.Home || screen == Screen.Progress
+    Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
+        Frosted(
+            Modifier.blurredWhen(adding || exercise || weighing || asking || message != null),
+            bottom = {
+                AnimatedVisibility(main, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
+                    BottomBar(screen == Screen.Progress, { screen = Screen.Home }, { meal = mealForNow(); Ai.warmUp(); adding = true }, { screen = Screen.Progress })
+                }
+            },
+        ) { room ->
+            val bar = room.calculateBottomPadding()
             AnimatedContent(
-                screen, Modifier.weight(1f), label = "screen",
+                screen, Modifier.fillMaxSize(), label = "screen",
                 contentKey = { if (it is Screen.EditAi) it.index else if (it is Screen.Edit) it.id ?: "new" else it::class },
                 transitionSpec = {
                     fun depth(s: Screen) = when (s) { Screen.Home -> 0; Screen.Progress -> 1; is Screen.EditAi, is Screen.Onboarding -> 3; else -> 2 }
@@ -236,7 +245,7 @@ private fun App() {
                             HomeScreen(
                                 day = remember(date, version) { Core.day(date) },
                                 yesterday = remember(date, version) { Core.day(LocalDate.parse(date).minusDays(1).toString()) },
-                                date = LocalDate.parse(date), scroll = scroll, fresh = fresh,
+                                date = LocalDate.parse(date), scroll = scroll, bar = bar, fresh = fresh,
                                 totals = { dates -> remember(dates, version) { Core.totals(dates.map { it.toString() }) } },
                                 onDate = { date = it.toString() },
                                 onPickDate = {
@@ -254,7 +263,7 @@ private fun App() {
                             DisposableEffect(Unit) { onDispose { fresh = false } }
                         }
                         Screen.Progress -> ProgressScreen(
-                            range, { range = it },
+                            range, { range = it }, bar,
                             load = { dates -> remember(dates, version) { Core.progress(dates.map { it.toString() }) } },
                             onDay = { date = it.toString(); screen = Screen.Home },
                             onWeight = { weighing = true },
@@ -321,12 +330,8 @@ private fun App() {
                     }
                 }
             }
-            val main = screen == Screen.Home || screen == Screen.Progress
-            AnimatedVisibility(main, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-                BottomBar(screen == Screen.Progress, { screen = Screen.Home }, { meal = mealForNow(); Ai.warmUp(); adding = true }, { screen = Screen.Progress })
-            }
         }
-        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(bottom = 80.dp)) {
+        SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(bottom = 80.dp)) {
             Snackbar(it, containerColor = Palette.raised, contentColor = Palette.text, actionColor = Palette.accent)
         }
         AnimatedVisibility(asking, enter = fadeIn(), exit = fadeOut()) { AskingScreen(photo) { job?.cancel() } }
@@ -359,6 +364,7 @@ private fun App() {
             },
             dismissButton = m.action?.let { { TextButton({ message = null }) { Text(stringResource(R.string.cancel)) } } },
             text = { Text(m.text) },
+            containerColor = glass,
         )
     }
 }
