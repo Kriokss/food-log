@@ -12,8 +12,8 @@ android {
         applicationId = "app.foodlog"
         minSdk = 33
         targetSdk = 37
-        versionCode = 10 // stays above Food Log Lite, which this app can be installed over
-        versionName = "1.0.1"
+        versionCode = 11 // stays above Food Log Lite, which this app can be installed over
+        versionName = "1.1"
         // A second copy with its own empty log, for trying things out: -PtestCopy
         if (project.hasProperty("testCopy")) applicationIdSuffix = ".test"
         ndk { abiFilters += "arm64-v8a" }

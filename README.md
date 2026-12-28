@@ -14,12 +14,13 @@
 ## Neler yapıyor
 
 - Yiyeceği elle yaz ya da fotoğrafını çek veya galeriden seç: Gemini fotoğraftaki her yiyeceği kalorisi ve besin değerleriyle listeler.
+- Paketli ürünlerde etiketi okur, markayı uygulamanın içindeki 37.000 ürünlük listede ve gerekirse [Open Food Facts](https://world.openfoodfacts.org) sitesinde arar.
 - Günlük hedefini ve kalori açığını boyuna, kilona, yaşına ve hareketine göre hesaplar.
 - Adımlarını arka planda sayar ve yaktığın kaloriye ekler.
 - 7 ve 30 günlük ilerlemeyi ve kilo grafiğini gösterir, kayıtları CSV olarak dışa aktarır.
 - Türkçe ve İngilizce kullanılabilir.
 
-Günlük, telefondaki bir veritabanında kalır. Fotoğraflar ve yiyecek adları yalnızca tahmin istediğinde Gemini API'ye gider. Sayılar tahmindir, tıbbi tavsiye değildir.
+Günlük, telefondaki bir veritabanında kalır. Fotoğraflar ve yiyecek adları yalnızca tahmin istediğinde Gemini API'ye gider. Listede olmayan paketli ürünlerin adı veya barkodu Open Food Facts'te aranır. Sayılar tahmindir, tıbbi tavsiye değildir.
 
 ## Kurulum
 
@@ -58,6 +59,7 @@ Anahtarını kimseyle paylaşma. Google, Gemini API için 18 yaş şartı koyar.
 | Veritabanı | SQLite ([rusqlite](https://github.com/rusqlite/rusqlite) ile) |
 | Rust ve Kotlin bağlantısı | [jni](https://github.com/jni-rs/jni-rs), JSON için [serde](https://serde.rs) |
 | Yiyecek tanıma | [Google Gemini API](https://ai.google.dev) |
+| Paketli ürün değerleri | [Open Food Facts](https://world.openfoodfacts.org) ([ODbL](https://opendatacommons.org/licenses/odbl/1-0/)) |
 | Adım sayma | Google Play Hizmetleri (Fitness), [Health Connect](https://developer.android.com/health-connect) ve telefonun adım sensörü |
 | Derleme araçları | Gradle 9.9.4, Android Gradle Plugin 9.5.3, Android SDK 37.1, NDK 30, JDK 17 |
 
@@ -80,6 +82,6 @@ APK `app/build/outputs/apk/release/` klasöründe oluşur. Kendi debug anahtarı
 - [Gizlilik politikası](app/src/main/res/raw-tr/privacy.md) ([English](app/src/main/res/raw/privacy.md))
 - [Açık kaynak lisansları](app/src/main/res/raw/licenses.md)
 
-Geliştirici senden hiçbir veri toplamaz. Yapay zekâ tahmini istediğinde fotoğraf veya yiyecek adı senin anahtarınla Google'a gider. Uygulama 18 yaş ve üstü içindir, tıbbi tavsiye vermez ve Google ile bağlantılı değildir.
+Geliştirici senden hiçbir veri toplamaz. Yapay zekâ tahmini istediğinde fotoğraf veya yiyecek adı senin anahtarınla Google'a gider, tanınmayan paketli ürünler Open Food Facts'te aranır. Uygulama 18 yaş ve üstü içindir, tıbbi tavsiye vermez ve Google ile bağlantılı değildir.
 
 © 2026 Kriokss. Tüm hakları saklıdır. Kişisel kullanım ücretsizdir, ayrıntılar [LICENSE](LICENSE) dosyasında.

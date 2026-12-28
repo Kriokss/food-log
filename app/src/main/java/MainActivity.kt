@@ -79,7 +79,7 @@ private fun photoFile(c: Context) = File(c.cacheDir, "photo/photo.jpg").also { i
 /** Shrinks the photo. */
 private suspend fun loadPhoto(c: Context, uri: Uri): Bitmap = withContext(Dispatchers.IO) {
     ImageDecoder.decodeBitmap(ImageDecoder.createSource(c.contentResolver, uri)) { decoder, info, _ ->
-        val scale = 1024f / maxOf(info.size.width, info.size.height)
+        val scale = 1600f / maxOf(info.size.width, info.size.height)
         if (scale < 1) decoder.setTargetSize((info.size.width * scale).roundToInt().coerceAtLeast(1), (info.size.height * scale).roundToInt().coerceAtLeast(1))
         decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
     }
